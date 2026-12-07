@@ -20,6 +20,13 @@
     .bubble { max-width:88%; border:1px solid var(--line); background:var(--card); border-radius:18px; padding:15px 18px; white-space:pre-wrap; overflow-wrap:anywhere }
     .user .bubble { background:var(--accent); color:white; border-color:var(--accent); border-bottom-right-radius:5px }
     .assistant .bubble { border-bottom-left-radius:5px } .sources { font-size:13px; color:var(--muted); margin:9px 4px 0 }
+    .assistant .bubble { white-space:normal }
+    .assistant .bubble p { margin:0 0 10px } .assistant .bubble p:last-child { margin-bottom:0 }
+    .assistant .bubble pre { overflow:auto; padding:12px; border-radius:10px; background:#f0efe9 }
+    .assistant .bubble code { font-family:Consolas,monospace; font-size:.92em }
+    .assistant .bubble blockquote { margin:10px 0; padding-left:12px; border-left:3px solid var(--line); color:var(--muted) }
+    .assistant .bubble table { border-collapse:collapse; display:block; overflow:auto }
+    .assistant .bubble th,.assistant .bubble td { border:1px solid var(--line); padding:5px 9px }
     .sources summary { cursor:pointer; color:var(--accent); font-weight:600 } .sources li { margin:6px 0 } .sources a { color:var(--accent) }
     form { position:sticky; bottom:12px; max-width:790px; width:100%; margin:0 auto; display:flex; gap:10px; align-items:flex-end; padding:10px; border:1px solid var(--line); border-radius:18px; background:var(--card); box-shadow:0 12px 40px #25281b0d }
     textarea { flex:1; resize:vertical; min-height:46px; max-height:180px; border:0; outline:0; padding:11px 8px; background:transparent; color:var(--ink); font:inherit }
@@ -37,6 +44,10 @@
     <form id="chat-form"><textarea id="question" placeholder="Đặt câu hỏi về Deep Learning…" rows="1" required maxlength="2000"></textarea><button class="send" id="send" type="submit">Gửi ↗</button></form>
     <div class="note">Câu trả lời có thể chưa đầy đủ; hãy kiểm tra các nguồn trích dẫn.</div>
   </main>
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/dompurify/dist/purify.min.js"></script>
+  <script>window.MathJax = {tex:{inlineMath:[['$','$'],['\\(','\\)']],displayMath:[['$$','$$'],['\\[','\\]']]},options:{skipHtmlTags:['script','noscript','style','textarea','pre','code']}};</script>
+  <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
   <script>
     const messages = document.querySelector('#messages');
     const form = document.querySelector('#chat-form');
@@ -46,7 +57,14 @@
     function addMessage(role, text, sources = []) {
       document.querySelector('#welcome')?.remove();
       const row = document.createElement('div'); row.className = `message ${role}`;
-      const bubble = document.createElement('div'); bubble.className = 'bubble'; bubble.textContent = text; row.append(bubble);
+      const bubble = document.createElement('div'); bubble.className = 'bubble';
+      if (role === 'assistant' && window.marked && window.DOMPurify) {
+        bubble.innerHTML = window.DOMPurify.sanitize(window.marked.parse(text));
+      } else {
+        bubble.textContent = text;
+      }
+      row.append(bubble);
+      if (role === 'assistant' && window.MathJax?.typesetPromise) window.MathJax.typesetPromise([bubble]).catch(() => {});
       if (role === 'assistant' && sources.length) {
         const details = document.createElement('details'); details.className = 'sources';
         const summary = document.createElement('summary'); summary.textContent = `Nguồn tham khảo (${sources.length})`; details.append(summary);

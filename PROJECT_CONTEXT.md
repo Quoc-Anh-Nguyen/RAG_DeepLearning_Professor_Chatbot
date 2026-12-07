@@ -10,8 +10,8 @@
 ## Architecture
 
 - FastAPI backend, static web chat, Chroma persistent vector store.
-- Embeddings: `intfloat/multilingual-e5-small` chạy local.
-- Generation: chat completions API tương thích OpenAI, cấu hình bằng `.env`.
+- Embeddings: `BAAI/bge-m3` chạy local.
+- Generation: Google Gemini API qua OpenAI-compatible endpoint; model mặc định `gemini-3.5-flash-lite`, cấu hình bằng `.env`.
 - Ingestion: Markdown/text, chia theo heading và cửa sổ ký tự có overlap; metadata source/section.
 - Current corpus: hai ghi chú biên soạn trong `corpus/`; chưa có giáo trình bên ngoài được ingest.
 
@@ -23,6 +23,6 @@
 
 ## Decisions and TODOs
 
-- Mặc định UI web đơn giản; trả lời tiếng Việt; LLM Cloud API; không có web search trong MVP.
-- **TODO:** chọn provider/model cụ thể; bổ sung corpus mở và kiểm tra quyền sử dụng; chạy đánh giá thủ công; xác định tiêu chí chất lượng sau baseline.
+- Mặc định UI web đơn giản; trả lời tiếng Việt; Gemini Cloud API; embedding local `BAAI/bge-m3`; không có web search trong MVP.
+- **TODO:** bổ sung corpus mở và kiểm tra quyền sử dụng; chạy đánh giá thủ công; xác định tiêu chí chất lượng sau baseline.
 - **TODO:** cân nhắc parser PDF, hybrid retrieval hoặc reranker chỉ khi lỗi được bộ câu hỏi chứng minh.
