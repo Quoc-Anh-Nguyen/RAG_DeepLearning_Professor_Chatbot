@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f4f0">
+  <title>AI Professor · Deep Learning</title>
+  <style>
+    :root { color-scheme: light; --ink:#20231f; --muted:#73776f; --paper:#f5f4f0; --card:#fffefa; --line:#e4e2da; --accent:#365b49; --accent-soft:#e6eee8; }
+    * { box-sizing:border-box } body { margin:0; background:var(--paper); color:var(--ink); font:16px/1.6 "Segoe UI", system-ui, sans-serif }
+    .shell { max-width:1000px; margin:0 auto; min-height:100vh; display:flex; flex-direction:column; padding:28px 24px }
+    header { display:flex; align-items:center; gap:14px; border-bottom:1px solid var(--line); padding-bottom:20px }
+    .mark { width:42px; height:42px; display:grid; place-items:center; border-radius:14px; background:var(--accent); color:white; font-weight:700 }
+    h1 { margin:0; font:600 20px/1.2 Georgia,serif; letter-spacing:-.02em } .sub { color:var(--muted); font-size:13px; margin-top:4px }
+    #messages { flex:1; padding:32px 0; display:flex; flex-direction:column; gap:22px }
+    .welcome { max-width:680px; margin:auto; text-align:center; padding:32px 16px } .welcome h2 { font:500 clamp(30px,5vw,48px)/1.08 Georgia,serif; letter-spacing:-.04em; margin:0 0 14px }
+    .welcome p { color:var(--muted); margin:0 auto 24px; max-width:550px } .chips { display:flex; gap:8px; flex-wrap:wrap; justify-content:center }
+    button.chip { border:1px solid var(--line); background:var(--card); color:var(--ink); border-radius:999px; padding:8px 13px; cursor:pointer }
+    .message { max-width:790px; width:100%; margin:0 auto; } .message.user { display:flex; justify-content:flex-end }
+    .bubble { max-width:88%; border:1px solid var(--line); background:var(--card); border-radius:18px; padding:15px 18px; white-space:pre-wrap; overflow-wrap:anywhere }
+    .user .bubble { background:var(--accent); color:white; border-color:var(--accent); border-bottom-right-radius:5px }
+    .assistant .bubble { border-bottom-left-radius:5px } .sources { font-size:13px; color:var(--muted); margin:9px 4px 0 }
+    .sources summary { cursor:pointer; color:var(--accent); font-weight:600 } .sources li { margin:6px 0 } .sources a { color:var(--accent) }
+    form { position:sticky; bottom:12px; max-width:790px; width:100%; margin:0 auto; display:flex; gap:10px; align-items:flex-end; padding:10px; border:1px solid var(--line); border-radius:18px; background:var(--card); box-shadow:0 12px 40px #25281b0d }
+    textarea { flex:1; resize:vertical; min-height:46px; max-height:180px; border:0; outline:0; padding:11px 8px; background:transparent; color:var(--ink); font:inherit }
+    button.send { border:0; border-radius:12px; background:var(--accent); color:white; padding:11px 17px; font:inherit; font-size:14px; font-weight:600; cursor:pointer } button:disabled { opacity:.55; cursor:wait }
+    .note { text-align:center; color:var(--muted); font-size:12px; margin:10px 0 0 }
+    @media(max-width:600px) { .shell{padding:18px 14px} .bubble{max-width:96%} #messages{padding:22px 0} form{bottom:6px} }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <header><div class="mark">DL</div><div><h1>AI Professor</h1><div class="sub">Deep Learning · CNN, RNN &amp; research directions</div></div></header>
+    <section id="messages" aria-live="polite">
+      <div class="welcome" id="welcome"><h2>Học sâu hơn,<br>từng câu hỏi một.</h2><p>Hỏi về CNN, RNN, LSTM hoặc các hướng nghiên cứu hiện đại. Câu trả lời dựa trên tài liệu trong corpus và kèm nguồn tham khảo.</p><div class="chips"><button class="chip">CNN học đặc trưng ảnh như thế nào?</button><button class="chip">LSTM giải quyết vấn đề gì của RNN?</button><button class="chip">Mamba khác Transformer ở đâu?</button></div></div>
+    </section>
+    <form id="chat-form"><textarea id="question" placeholder="Đặt câu hỏi về Deep Learning…" rows="1" required maxlength="2000"></textarea><button class="send" id="send" type="submit">Gửi ↗</button></form>
+    <div class="note">Câu trả lời có thể chưa đầy đủ; hãy kiểm tra các nguồn trích dẫn.</div>
+  </main>
+  <script>
+    const messages = document.querySelector('#messages');
+    const form = document.querySelector('#chat-form');
+    const input = document.querySelector('#question');
+    const send = document.querySelector('#send');
+    document.querySelectorAll('.chip').forEach(button => button.addEventListener('click', () => { input.value = button.textContent; input.focus(); }));
+    function addMessage(role, text, sources = []) {
+      document.querySelector('#welcome')?.remove();
+      const row = document.createElement('div'); row.className = `message ${role}`;
+      const bubble = document.createElement('div'); bubble.className = 'bubble'; bubble.textContent = text; row.append(bubble);
+      if (role === 'assistant' && sources.length) {
+        const details = document.createElement('details'); details.className = 'sources';
+        const summary = document.createElement('summary'); summary.textContent = `Nguồn tham khảo (${sources.length})`; details.append(summary);
+        const list = document.createElement('ol');
+        sources.forEach(source => { const item = document.createElement('li'); item.textContent = `${source.source} · ${source.section}`; list.append(item); });
+        details.append(list); row.append(details);
+      }
+      messages.append(row); row.scrollIntoView({behavior:'smooth', block:'nearest'});
+      return row;
+    }
+    form.addEventListener('submit', async event => {
+      event.preventDefault(); const question = input.value.trim(); if (!question) return;
+      addMessage('user', question); input.value = ''; send.disabled = true; send.textContent = 'Đang nghĩ…';
+      const pending = addMessage('assistant', 'Đang tìm trong tài liệu…');
+      try {
+        const response = await fetch('/api/chat', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({question})});
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.detail || 'Có lỗi khi xử lý câu hỏi.');
+        pending.remove(); addMessage('assistant', data.answer, data.sources || []);
+      } catch (error) { pending.querySelector('.bubble').textContent = error.message; }
+      finally { send.disabled = false; send.textContent = 'Gửi ↗'; input.focus(); }
+    });
+  </script>
+</body>
+</html>
